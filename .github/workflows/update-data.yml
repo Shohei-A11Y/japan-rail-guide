@@ -10,11 +10,21 @@ concurrency:
   group: update-data
   cancel-in-progress: false
 jobs:
+  # データに変化がない月が続いてもこのワークフローが自動停止しないよう、毎回「有効」に設定し直す
+  keepalive:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: 定期実行の自動停止を防ぐ
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-data.yml/enable"
   update:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
